@@ -1,5 +1,7 @@
 #!/bin/sh
 
+cd -- "$(dirname -- "$0")" || exit 1
+
 if [ "$(id -u)" -eq 0 ]
 then
   run_as_root() { "$@"; }
