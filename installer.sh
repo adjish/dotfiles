@@ -82,6 +82,10 @@ zshenv_line='export ZDOTDIR="${HOME}"/.config/zsh'
 
 if ! grep -qxF -- "$zshenv_line" "${HOME}/.zshenv" 2>/dev/null
 then
+  if [ -s "${HOME}/.zshenv" ] && [ -n "$(tail -c 1 "${HOME}/.zshenv")" ]
+  then
+    printf '\n' >>"${HOME}/.zshenv"
+  fi
   printf '%s\n' "$zshenv_line" >>"${HOME}/.zshenv"
 fi
 
