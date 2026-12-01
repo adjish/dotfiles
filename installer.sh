@@ -1,5 +1,7 @@
 #!/bin/sh
 
+: "${HOME:?HOME must be set and non-empty}"
+
 cd -- "$(dirname -- "$0")" || exit 1
 
 if [ "$(id -u)" -eq 0 ]
@@ -58,7 +60,7 @@ for directory in conky foot mako mpd sway tofi zsh
 do
   if command -v "${directory}" > /dev/null 2>&1
   then
-    cp -ri "${directory}" ~/.config/
+    cp -ri "${directory}" "${HOME}/.config/"
   else
     case "${missing_programs}" in
       *"${directory}"*)
@@ -84,9 +86,9 @@ if ! grep -qxF -- "$zshenv_line" "${HOME}/.zshenv" 2>/dev/null
 then
   if [ -s "${HOME}/.zshenv" ] && [ -n "$(tail -c 1 "${HOME}/.zshenv")" ]
   then
-    printf '\n' >>"${HOME}/.zshenv"
+    printf '\n' >> "${HOME}/.zshenv"
   fi
-  printf '%s\n' "$zshenv_line" >>"${HOME}/.zshenv"
+  printf '%s\n' "$zshenv_line" >> "${HOME}/.zshenv"
 fi
 
 if command -v yay > /dev/null 2>&1
