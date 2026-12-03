@@ -35,6 +35,12 @@ then
       case "${answer}" in
         ''|[Yy]|[Yy][Ee][Ss])
           run_as_root pacman --noconfirm -S --needed ${missing_programs}
+
+          if command -v yay > /dev/null 2>&1 && ! command -v tofi > /dev/null 2>&1
+          then
+            yay --noconfirm -S --needed tofi
+          fi
+
           break
           ;;
         [Nn]|[Nn][Oo])
