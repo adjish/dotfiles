@@ -66,7 +66,7 @@ for directory in conky foot mako mpd sway tofi zsh
 do
   if command -v "${directory}" > /dev/null 2>&1
   then
-    cp -ri "${directory}" "${HOME}/.config/"
+    cp -Ri "${directory}" "${HOME}/.config/"
   else
     case "${missing_programs}" in
       *"${directory}"*)
@@ -81,7 +81,7 @@ done
 if command -v pacman > /dev/null 2>&1
 then
   run_as_root cp -i pacman/pacman.conf /etc/pacman.conf &&
-  run_as_root cp -ri pacman/pacman.d /etc/
+  run_as_root cp -Ri pacman/pacman.d /etc/
 else
   echo 'pacman: program not found!'
 fi
@@ -103,4 +103,4 @@ then
   yay --save --answerdiff None --answerclean None --version > /dev/null
 fi
 
-mkdir -pv "${HOME}/Pictures/Screenshots"
+mkdir -p "${HOME}/Pictures/Screenshots"
