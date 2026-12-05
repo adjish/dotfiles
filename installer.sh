@@ -86,7 +86,7 @@ else
   echo 'pacman: program not found!'
 fi
 
-zshenv_line='export ZDOTDIR="${HOME}"/.config/zsh'
+zshenv_line='export ZDOTDIR="${HOME}/.config/zsh"'
 
 if [ -f "${HOME}/.config/zsh/.zshrc" ] &&
   ! grep -qxF -- "$zshenv_line" "${HOME}/.zshenv" 2>/dev/null
