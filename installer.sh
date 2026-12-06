@@ -34,7 +34,8 @@ then
 
       case "${answer}" in
         ''|[Yy]|[Yy][Ee][Ss])
-          run_as_root pacman --noconfirm -S --needed ${missing_programs}
+          run_as_root pacman --noconfirm -S --needed ${missing_programs} || \
+            echo 'warning: package installation failed' >&2
 
           if command -v yay > /dev/null 2>&1 && ! command -v tofi > /dev/null 2>&1
           then
