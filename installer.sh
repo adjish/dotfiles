@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -u
+
 : "${HOME:?HOME must be set and non-empty}"
 
 cd -- "$(dirname -- "$0")" || exit 1
