@@ -18,7 +18,7 @@ fi
 
 missing_programs=""
 
-for program in conky foot mako mpd sway zsh
+for program in conky foot mako mpd mpv newsboat sway zsh
 do
   if ! command -v "${program}" > /dev/null 2>&1
   then
@@ -65,7 +65,7 @@ printf 'Installing config files...\n'
 
 mkdir -p "${HOME}/.config"
 
-for directory in conky foot mako mpd sway tofi zsh
+for directory in conky foot mako mpd mpv newsboat sway tofi zsh
 do
   if command -v "${directory}" > /dev/null 2>&1
   then
