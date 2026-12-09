@@ -16,6 +16,7 @@ else
   run_as_root() { echo 'sudo: program not found!' >&2; return 1; }
 fi
 
+status=0
 missing_programs=""
 
 for program in conky foot mako mpd mpv newsboat sway zsh
@@ -36,12 +37,17 @@ then
 
       case "${answer}" in
         ''|[Yy]|[Yy][Ee][Ss])
-          run_as_root pacman --noconfirm -S --needed ${missing_programs} || \
+          run_as_root pacman --noconfirm -S --needed ${missing_programs} || {
             echo 'warning: package installation failed' >&2
+            status=1
+          }
 
           if command -v yay > /dev/null 2>&1 && ! command -v tofi > /dev/null 2>&1
           then
-            yay --noconfirm -S --needed tofi
+            yay --noconfirm -S --needed tofi || {
+              echo 'warning: AUR package installation failed for tofi' >&2
+              status=1
+            }
           fi
 
           break
@@ -63,13 +69,19 @@ fi
 
 printf 'Installing config files...\n'
 
-mkdir -p "${HOME}/.config"
+mkdir -p "${HOME}/.config" || {
+  echo 'warning: failed to create ~/.config' >&2
+  status=1
+}
 
 for directory in conky foot mako mpd mpv newsboat sway tofi zsh
 do
   if command -v "${directory}" > /dev/null 2>&1
   then
-    cp -Ri "${directory}" "${HOME}/.config/"
+    cp -Ri "${directory}" "${HOME}/.config/" || {
+      echo "warning: ${directory} config not copied" >&2
+      status=1
+    }
   else
     case "${missing_programs}" in
       *"${directory}"*)
@@ -84,7 +96,8 @@ done
 if command -v pacman > /dev/null 2>&1
 then
   run_as_root cp -i pacman/pacman.conf /etc/pacman.conf &&
-  run_as_root cp -Ri pacman/pacman.d /etc/
+    run_as_root cp -Ri pacman/pacman.d /etc/ ||
+    echo 'note: pacman configuration may be incomplete' >&2
 else
   echo 'pacman: program not found!'
 fi
@@ -94,16 +107,29 @@ zshenv_line='export ZDOTDIR="${HOME}/.config/zsh"'
 if [ -f "${HOME}/.config/zsh/.zshrc" ] &&
   ! grep -qxF -- "$zshenv_line" "${HOME}/.zshenv" 2>/dev/null
 then
-  if [ -s "${HOME}/.zshenv" ] && [ -n "$(tail -c 1 "${HOME}/.zshenv")" ]
+  if [ -s "${HOME}/.zshenv" ] &&
+    [ -n "$(tail -c 1 "${HOME}/.zshenv")" ]
   then
-    printf '\n' >> "${HOME}/.zshenv"
-  fi
-  printf '%s\n' "$zshenv_line" >> "${HOME}/.zshenv"
+    printf '\n%s\n' "$zshenv_line" >> "${HOME}/.zshenv"
+  else
+    printf '%s\n' "$zshenv_line" >> "${HOME}/.zshenv"
+  fi || {
+    echo 'warning: failed to update ~/.zshenv' >&2
+    status=1
+  }
 fi
 
 if command -v yay > /dev/null 2>&1
 then
-  yay --save --answerdiff None --answerclean None --version > /dev/null
+  yay --save --answerdiff None --answerclean None --version > /dev/null || {
+    echo 'warning: failed to save yay configuration' >&2
+    status=1
+  }
 fi
 
-mkdir -p "${HOME}/Pictures/Screenshots"
+mkdir -p "${HOME}/Pictures/Screenshots" || {
+  echo 'warning: failed to create ~/Pictures/Screenshots' >&2
+  status=1
+}
+
+exit "${status}"
