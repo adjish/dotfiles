@@ -98,8 +98,6 @@ then
   run_as_root cp -i pacman/pacman.conf /etc/pacman.conf &&
     run_as_root cp -Ri pacman/pacman.d /etc/ ||
     echo 'note: pacman configuration may be incomplete' >&2
-else
-  echo 'pacman: program not found!'
 fi
 
 zshenv_line='export ZDOTDIR="${HOME}/.config/zsh"'
