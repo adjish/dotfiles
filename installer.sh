@@ -18,6 +18,8 @@ fi
 
 status=0
 missing_programs=""
+missing_pkgs=""
+missing_aur=""
 
 for program in conky foot mako mpd mpv newsboat sway zsh
 do
@@ -28,26 +30,58 @@ do
   fi
 done
 
-if [ -n "${missing_programs}" ]
+if command -v pacman > /dev/null 2>&1
+then
+  for pkg in zsh-syntax-highlighting zsh-autosuggestions zsh-history-substring-search zsh-autocomplete
+  do
+    if ! pacman -Qq "${pkg}" > /dev/null 2>&1
+    then
+      missing_pkgs="${missing_pkgs} ${pkg}"
+      echo "${pkg}: package not installed!"
+    fi
+  done
+
+  if ! command -v tofi > /dev/null 2>&1
+  then
+    missing_aur="${missing_aur} tofi"
+    echo 'tofi: AUR package not installed!'
+  fi
+  if ! pacman -Qq autojump > /dev/null 2>&1
+  then
+    missing_aur="${missing_aur} autojump"
+    echo 'autojump: AUR package not installed!'
+  fi
+fi
+
+if [ -n "${missing_programs}${missing_pkgs}${missing_aur}" ]
 then
   if command -v pacman > /dev/null 2>&1
   then
-    while printf '\nInstall missing programs with pacman? [Y/n]: '; do
+    while printf '\nInstall missing packages? [Y/n]: '; do
       read -r answer || exit 1
 
       case "${answer}" in
         ''|[Yy]|[Yy][Ee][Ss])
-          run_as_root pacman --noconfirm -S --needed ${missing_programs} || {
-            echo 'warning: package installation failed' >&2
-            status=1
-          }
-
-          if command -v yay > /dev/null 2>&1 && ! command -v tofi > /dev/null 2>&1
+          if [ -n "${missing_programs}${missing_pkgs}" ]
           then
-            yay --noconfirm -S --needed tofi || {
-              echo 'warning: AUR package installation failed for tofi' >&2
+            run_as_root pacman --noconfirm -S --needed ${missing_programs} ${missing_pkgs} || {
+              echo 'warning: package installation failed' >&2
               status=1
             }
+          fi
+
+          if [ -n "${missing_aur}" ]
+          then
+            if command -v yay > /dev/null 2>&1
+            then
+              yay --noconfirm -S --needed ${missing_aur} || {
+                echo "warning: AUR installation failed for:${missing_aur}" >&2
+                status=1
+              }
+            else
+              echo "warning: yay not found; install AUR packages manually:${missing_aur}" >&2
+              status=1
+            fi
           fi
 
           break
