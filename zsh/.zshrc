@@ -10,5 +10,5 @@ for file in \
   /etc/profile.d/autojump.sh \
   /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 do
-  [[ -s "${file}" ]] && . "${file}"
+  [[ -r "${file}" ]] && . "${file}"
 done
