@@ -17,7 +17,6 @@ alias \
   uptime='uptime --pretty' \
   wget='wget -c' \
   diff='diff --color=auto -r' \
-  history='history 1' \
   cd=custom_cd \
   uname='uname -a' \
   lsblk='lsblk -A' \

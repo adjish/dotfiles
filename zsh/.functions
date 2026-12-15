@@ -24,3 +24,11 @@ dirrm()
   mv "$1"/.* -t "$parent_dir"
   mv "$1"/* -t "$parent_dir" && rmdir "$1"
 }
+
+history() {
+  if (( $# == 0 )); then
+    builtin history 1
+  else
+    builtin history "$@"
+  fi
+}
