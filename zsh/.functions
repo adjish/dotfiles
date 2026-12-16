@@ -1,6 +1,6 @@
 up()
 {
-  directory=''
+  local directory=''
 
   if [[ "$#" == 0 ]]
   then
@@ -15,7 +15,7 @@ up()
 
 custom_cd()
 {
-  \cd "$@" || { [ "$?" -eq 1 ] && \cd $(dirname "$1") } 
+  \cd "$@" || { \cd "$(dirname -- "$1")" }
 }
 
 dirrm()
