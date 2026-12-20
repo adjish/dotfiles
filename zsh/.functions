@@ -20,7 +20,7 @@ custom_cd()
 
 dirrm()
 {
-  [[ -d "$1" ]] || return
+  [[ ! -L "$1" && -d "$1" ]] || return
   case "${1:A}" in /|"$HOME"|"$PWD") return 1 ;; esac
   local -a f=("$1"/*(DN))
   (( $#f )) && \mv -- "${f[@]}" "${1:A:h}"
