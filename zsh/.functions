@@ -15,7 +15,7 @@ up()
 
 custom_cd()
 {
-  \cd "$@" || { \cd "$(dirname -- "$1")" }
+  \cd "$@" || { [[ "$1" == */* ]] && \cd "$(dirname -- "$1")"; }
 }
 
 dirrm()
