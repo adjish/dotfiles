@@ -4,7 +4,7 @@ set -u
 
 : "${HOME:?HOME must be set and non-empty}"
 
-cd -- "$(dirname -- "$0")" || exit 1
+CDPATH= cd -- "$(dirname -- "$0")" || exit 1
 
 if [ "$(id -u)" -eq 0 ]
 then
@@ -34,7 +34,7 @@ if command -v pacman > /dev/null 2>&1
 then
   for pkg in zsh-syntax-highlighting zsh-autosuggestions zsh-history-substring-search zsh-autocomplete
   do
-    if ! pacman -Qq "${pkg}" > /dev/null 2>&1
+    if ! pacman -T "${pkg}" > /dev/null 2>&1
     then
       missing_pkgs="${missing_pkgs} ${pkg}"
       echo "${pkg}: package not installed!"
@@ -46,7 +46,7 @@ then
     missing_aur="${missing_aur} tofi"
     echo 'tofi: AUR package not installed!'
   fi
-  if ! pacman -Qq autojump > /dev/null 2>&1
+  if ! pacman -T autojump > /dev/null 2>&1
   then
     missing_aur="${missing_aur} autojump"
     echo 'autojump: AUR package not installed!'
@@ -117,7 +117,7 @@ do
       status=1
     }
   else
-    case "${missing_programs}" in
+    case "${missing_programs}${missing_aur}" in
       *"${directory}"*)
         ;;
       *)
@@ -129,9 +129,14 @@ done
 
 if command -v pacman > /dev/null 2>&1
 then
-  run_as_root cp -i pacman/pacman.conf /etc/pacman.conf &&
-    run_as_root cp -Ri pacman/pacman.d /etc/ ||
-    echo 'note: pacman configuration may be incomplete' >&2
+  run_as_root cp --backup=numbered pacman/pacman.conf /etc/pacman.conf || {
+    echo 'warning: pacman.conf not copied' >&2
+    status=1
+  }
+  run_as_root cp -Ri pacman/pacman.d /etc/ || {
+    echo 'warning: pacman.d not copied' >&2
+    status=1
+  }
 fi
 
 zshenv_line='export ZDOTDIR="${HOME}/.config/zsh"'
